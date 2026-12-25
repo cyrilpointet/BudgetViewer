@@ -7,7 +7,7 @@ export function Layout() {
 
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900">
-      <header className="bg-emerald-700 px-4 py-3 text-white">
+      <header className="bg-brand px-4 py-3 text-white">
         <h1 className="mx-auto max-w-2xl text-lg font-semibold">
           <Link to="/">BudgetViewer</Link>
         </h1>

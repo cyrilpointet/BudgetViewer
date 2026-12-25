@@ -40,7 +40,7 @@ export function FixedCostRow({ cost, date, past, editing, onEdit, onClose, onCha
       <li>
         <button
           type="button"
-          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700 ${past ? 'text-slate-500' : 'text-slate-900'}`}
+          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand ${past ? 'text-slate-500' : 'text-slate-900'}`}
           onClick={onEdit}
         >
           <span className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ function RowInput({ className = '', ...props }: InputHTMLAttributes<HTMLInputEle
     <input
       required
       autoComplete="off"
-      className={`rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-base invalid:border-red-600 focus:outline-2 focus:outline-emerald-700 ${className}`}
+      className={`rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-base invalid:border-red-600 focus:outline-2 focus:outline-brand ${className}`}
       {...props}
     />
   )

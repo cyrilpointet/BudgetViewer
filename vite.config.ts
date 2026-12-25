@@ -19,7 +19,7 @@ export default defineConfig({
         description: 'Aide à la gestion du budget du ménage',
         lang: 'fr',
         display: 'standalone',
-        theme_color: '#047857',
+        theme_color: '#155e75',
         background_color: '#f8fafc',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },

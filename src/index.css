@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Couleur du thème. À reporter dans index.html, vite.config.ts et public/favicon.svg.
+   Le vert (emerald) et le rouge sont réservés aux montants. */
+@theme {
+  --color-brand: #155e75;
+  --color-brand-dark: #164e63;
+}

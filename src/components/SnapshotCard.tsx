@@ -9,7 +9,7 @@ import { Button, Field } from './ui'
 const gapColor = (gap: number) => (gap < 0 ? 'text-red-700' : 'text-emerald-700')
 
 const linkStyle =
-  'cursor-pointer rounded-lg p-2 hover:underline focus-visible:outline-2 focus-visible:outline-emerald-700'
+  'cursor-pointer rounded-lg p-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand'
 
 /** Saisie des soldes du jour et écart avec les soldes prévus. */
 export function SnapshotCard({ data }: { data: AppData }) {
@@ -39,7 +39,7 @@ export function SnapshotCard({ data }: { data: AppData }) {
           <button
             type="button"
             aria-label="Refaire le point"
-            className={`${linkStyle} text-emerald-700`}
+            className={`${linkStyle} text-brand`}
             onClick={() => setEditing(true)}
           >
             Refaire

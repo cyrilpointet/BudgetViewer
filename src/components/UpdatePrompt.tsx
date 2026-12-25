@@ -20,7 +20,7 @@ export function UpdatePrompt() {
       </button>
       <button
         type="button"
-        className="rounded bg-emerald-700 px-3 py-1.5 font-medium"
+        className="rounded bg-brand px-3 py-1.5 font-medium"
         onClick={() => void updateServiceWorker()}
       >
         Mettre à jour
