@@ -38,7 +38,10 @@ test('la synthèse additionne tous les comptes', () => {
 })
 
 test("l'export complet se réimporte à l'identique", () => {
-  const data = { accounts: [account] }
+  const data = {
+    accounts: [account],
+    snapshot: { date: '2027-01-10', balances: { a: -12.5 } },
+  }
   expect(parseAppData(serializeAppData(data))).toEqual(data)
 })
 
@@ -49,11 +52,22 @@ test("l'export des frais fixes se réimporte", () => {
   ])
 })
 
+test('une sauvegarde sans point reste lisible', () => {
+  expect(parseAppData('{"version":1,"accounts":[]}')).toEqual({ accounts: [], snapshot: null })
+})
+
+test('un point invalide est refusé', () => {
+  const file = (snapshot: object) => JSON.stringify({ version: 1, accounts: [], snapshot })
+  expect(() => parseAppData(file({ date: '2027-02-31', balances: {} }))).toThrow('date')
+  expect(() => parseAppData(file({ date: 'oups', balances: {} }))).toThrow('date')
+  expect(() => parseAppData(file({ date: '2027-01-10', balances: { a: '1' } }))).toThrow('solde')
+})
+
 test('les fichiers invalides sont refusés', () => {
   const cost = (values: object) =>
     JSON.stringify({ version: 1, fixedCosts: [{ name: 'Loyer', amount: 1, day: 1, ...values }] })
   expect(() => parseFixedCosts('oups')).toThrow('JSON valide')
-  expect(() => parseFixedCosts(serializeAppData({ accounts: [] }))).toThrow('liste de frais fixes')
+  expect(() => parseFixedCosts(serializeAppData({ accounts: [], snapshot: null }))).toThrow('liste de frais fixes')
   expect(() => parseAppData(serializeFixedCosts([]))).toThrow('sauvegarde complète')
   expect(() => parseFixedCosts('{"version":2,"fixedCosts":[]}')).toThrow('pris en charge')
   expect(() => parseFixedCosts(cost({ day: 32 }))).toThrow('entre 1 et 31')
@@ -62,6 +76,6 @@ test('les fichiers invalides sont refusés', () => {
 })
 
 test('les identifiants en double sont remplacés', () => {
-  const { accounts } = parseAppData(serializeAppData({ accounts: [account, account] }))
+  const { accounts } = parseAppData(serializeAppData({ accounts: [account, account], snapshot: null }))
   expect(accounts[0].id).not.toBe(accounts[1].id)
 })

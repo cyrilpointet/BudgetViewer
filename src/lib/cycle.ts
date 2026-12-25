@@ -21,8 +21,8 @@ export function dateInCycle(day: number, incomeDay: number, today: Date): Date {
   return dateInMonth(start.getFullYear(), start.getMonth() + monthOffset, day)
 }
 
-/** Prochaine date de prélèvement, à partir de demain : un frais du jour est déjà passé. */
-function nextDate(day: number, today: Date): Date {
+/** Prochaine occurrence d'un jour du mois, à partir de demain : celle du jour est déjà passée. */
+export function nextDate(day: number, today: Date): Date {
   const thisMonth = dateInMonth(today.getFullYear(), today.getMonth(), day)
   return thisMonth > today
     ? thisMonth

@@ -11,7 +11,10 @@ export function AccountPage() {
   async function handleDelete() {
     // Quitte la page d'abord, pour ne pas afficher « compte introuvable »
     await navigate({ to: '/', replace: true })
-    updateData(({ accounts }) => ({ accounts: accounts.filter(({ id }) => id !== accountId) }))
+    updateData((data) => ({
+      ...data,
+      accounts: data.accounts.filter(({ id }) => id !== accountId),
+    }))
   }
 
   return (
@@ -22,8 +25,9 @@ export function AccountPage() {
           key={account.id}
           account={account}
           onChange={(change) =>
-            updateData(({ accounts }) => ({
-              accounts: accounts.map((a) => (a.id === accountId ? change(a) : a)),
+            updateData((data) => ({
+              ...data,
+              accounts: data.accounts.map((a) => (a.id === accountId ? change(a) : a)),
             }))
           }
           onDelete={() => void handleDelete()}

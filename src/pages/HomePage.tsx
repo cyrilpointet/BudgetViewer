@@ -2,11 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { Backup } from '../components/Backup'
 import { NextCostFooter } from '../components/NextCostFooter'
 import { RemainingCard } from '../components/RemainingCard'
+import { SnapshotCard } from '../components/SnapshotCard'
 import { formatAmount, summarize } from '../lib/budget'
 import { useStore } from '../lib/store'
 
 export function HomePage() {
-  const { accounts } = useStore().data
+  const { data } = useStore()
+  const { accounts } = data
   const total = summarize(accounts)
 
   return (
@@ -24,6 +26,7 @@ export function HomePage() {
               <dd className="text-lg font-semibold">{formatAmount(total.fixedCosts)}</dd>
             </div>
           </dl>
+          <SnapshotCard data={data} />
         </>
       )}
 

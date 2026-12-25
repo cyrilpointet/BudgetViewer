@@ -1,4 +1,5 @@
-import { roundToCents, type AppData, type BankAccount, type FixedCost } from './budget'
+import { roundToCents, type AppData, type BankAccount, type FixedCost, type Snapshot } from './budget'
+import { fromIsoDate, toIsoDate } from './snapshot'
 
 const FORMAT_VERSION = 1
 
@@ -6,7 +7,7 @@ const FORMAT_VERSION = 1
 export class InvalidDataError extends Error {}
 
 export const serializeAppData = (data: AppData) =>
-  JSON.stringify({ version: FORMAT_VERSION, accounts: data.accounts }, null, 2)
+  JSON.stringify({ version: FORMAT_VERSION, ...data }, null, 2)
 
 export const serializeFixedCosts = (costs: FixedCost[]) =>
   JSON.stringify(
@@ -23,7 +24,10 @@ export function parseAppData(json: string): AppData {
   if (!Array.isArray(file.accounts)) {
     throw new InvalidDataError("Ce fichier n'est pas une sauvegarde complète de BudgetViewer.")
   }
-  return { accounts: withUniqueIds(file.accounts.map(parseAccount)) }
+  return {
+    accounts: withUniqueIds(file.accounts.map(parseAccount)),
+    snapshot: parseSnapshot(file.snapshot),
+  }
 }
 
 export function parseFixedCosts(json: string): FixedCost[] {
@@ -64,6 +68,27 @@ function parseAccount(value: unknown, index: number): BankAccount {
     },
     overdraft: parseAmount(account.overdraft, `${label}, découvert`),
     fixedCosts: parseCostList(account.fixedCosts, `${label}, `),
+  }
+}
+
+function parseSnapshot(value: unknown): Snapshot | null {
+  // Absent des sauvegardes antérieures à cette fonction
+  if (value === undefined || value === null) return null
+  const { date, balances } = parseObject(value, 'Le dernier point')
+  if (typeof date !== 'string' || toIsoDate(fromIsoDate(date)) !== date) {
+    throw new InvalidDataError('Dernier point : la date est invalide.')
+  }
+  const entries = Object.entries(parseObject(balances, 'Dernier point : la liste des soldes'))
+  return {
+    date,
+    balances: Object.fromEntries(
+      entries.map(([id, amount]) => {
+        if (typeof amount !== 'number' || !Number.isFinite(amount)) {
+          throw new InvalidDataError('Dernier point : un solde est invalide.')
+        }
+        return [id, roundToCents(amount)]
+      }),
+    ),
   }
 }
 

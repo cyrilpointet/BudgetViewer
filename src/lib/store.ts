@@ -17,7 +17,7 @@ function load(): State {
   let raw: string | null = null
   try {
     raw = localStorage.getItem(STORAGE_KEY)
-    return { data: raw === null ? { accounts: [] } : parseAppData(raw), warning: null }
+    return { data: raw === null ? { accounts: [], snapshot: null } : parseAppData(raw), warning: null }
   } catch {
     // Garde une copie : la prochaine sauvegarde écraserait les données illisibles
     try {
@@ -26,7 +26,7 @@ function load(): State {
       // Stockage indisponible : l'avertissement ci-dessous suffit
     }
     return {
-      data: { accounts: [] },
+      data: { accounts: [], snapshot: null },
       warning: "Les données enregistrées n'ont pas pu être lues. Importez une sauvegarde si vous en avez une.",
     }
   }

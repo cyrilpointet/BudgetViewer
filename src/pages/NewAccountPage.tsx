@@ -13,8 +13,9 @@ export function NewAccountPage() {
         onCancel={() => void navigate({ to: '/' })}
         onSubmit={(values) => {
           const id = crypto.randomUUID()
-          updateData(({ accounts }) => ({
-            accounts: [...accounts, { id, ...values, fixedCosts: [] }],
+          updateData((data) => ({
+            ...data,
+            accounts: [...data.accounts, { id, ...values, fixedCosts: [] }],
           }))
           // `replace` : le bouton retour ne doit pas rouvrir le formulaire
           void navigate({ to: '/comptes/$accountId', params: { accountId: id }, replace: true })
