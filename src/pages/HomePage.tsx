@@ -1,0 +1,72 @@
+import { Link } from '@tanstack/react-router'
+import { Backup } from '../components/Backup'
+import { RemainingCard } from '../components/RemainingCard'
+import { formatAmount, summarize } from '../lib/budget'
+import { useStore } from '../lib/store'
+
+export function HomePage() {
+  const { accounts } = useStore().data
+  const total = summarize(accounts)
+
+  return (
+    <>
+      {accounts.length > 0 && (
+        <>
+          <RemainingCard title="Reste à vivre, tous comptes" accounts={accounts} />
+          <dl className="grid grid-cols-2 gap-4">
+            <div className="rounded-xl bg-white p-4 shadow-sm">
+              <dt className="text-sm text-slate-600">Revenus</dt>
+              <dd className="text-lg font-semibold">{formatAmount(total.income)}</dd>
+            </div>
+            <div className="rounded-xl bg-white p-4 shadow-sm">
+              <dt className="text-sm text-slate-600">Frais fixes</dt>
+              <dd className="text-lg font-semibold">{formatAmount(total.fixedCosts)}</dd>
+            </div>
+          </dl>
+        </>
+      )}
+
+      <section className="space-y-3">
+        <h2 className="font-semibold">Comptes</h2>
+        {accounts.length === 0 && (
+          <p className="text-slate-600">Ajoutez un premier compte pour calculer votre reste à vivre.</p>
+        )}
+        <ul className="space-y-3">
+          {accounts.map((account) => {
+            const { income, fixedCosts, remaining, daily } = summarize([account])
+            return (
+              <li key={account.id}>
+                <Link
+                  to="/comptes/$accountId"
+                  params={{ accountId: account.id }}
+                  className="block rounded-xl bg-white p-4 shadow-sm hover:bg-slate-100"
+                >
+                  <span className="flex justify-between gap-3 font-medium">
+                    <span className="min-w-0 truncate">{account.name}</span>
+                    <span className={remaining < 0 ? 'text-red-700' : 'text-emerald-700'}>
+                      {formatAmount(remaining)}
+                    </span>
+                  </span>
+                  <span className="mt-1 flex justify-between gap-3 text-sm text-slate-600">
+                    <span>
+                      {formatAmount(income)} de revenu, {formatAmount(fixedCosts)} de frais
+                    </span>
+                    <span className="shrink-0">{formatAmount(daily)}/jour</span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <Link
+          to="/comptes/nouveau"
+          className="inline-block rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+        >
+          Ajouter un compte
+        </Link>
+      </section>
+
+      <Backup />
+    </>
+  )
+}
