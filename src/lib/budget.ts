@@ -10,7 +10,7 @@ export interface BankAccount {
   id: string
   name: string
   income: { amount: number; day: number }
-  /** Découvert autorisé, informatif : n'entre pas dans le reste à vivre */
+  /** Découvert autorisé : hors du reste à vivre, mais point de départ des soldes réels */
   overdraft: number
   fixedCosts: FixedCost[]
 }

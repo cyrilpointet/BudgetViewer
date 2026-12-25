@@ -63,3 +63,15 @@ test('le reste par jour total ne descend pas sous 0', () => {
   // Le déficit d'un compte réduit le reste de l'autre : 38,82 - 2,35
   expect(total(700, 0)).toBe(36.47)
 })
+
+test('le compte part du bas de son découvert autorisé', () => {
+  const simple = {
+    ...account,
+    income: { amount: 2800, day: 26 },
+    overdraft: 2000,
+    fixedCosts: [],
+  }
+  const snapshot = { date: '2026-12-27', balances: { a: 700 } }
+  // -2000 + 2800 = 800 après versement, 700 le lendemain : 100 € dépensés pour 180,65 € prévus
+  expect(compareToBudget([simple], snapshot).total.gap).toBe(80.65)
+})

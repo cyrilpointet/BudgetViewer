@@ -34,7 +34,7 @@ const pastCosts = (account: BankAccount, date: Date) =>
     .reduce((sum, cost) => sum + cost.amount, 0)
 
 /**
- * Solde prévu en fin de journée : revenu, moins les frais passés, moins le budget
+ * Solde prévu en fin de journée, pour un compte parti de 0 : revenu, moins les frais passés, moins le budget
  * quotidien des jours écoulés depuis le versement (jour du versement compris).
  */
 export function expectedBalance(account: BankAccount, date: Date): number {
@@ -59,13 +59,17 @@ export function actualDailyBudget(account: BankAccount, balance: number, date: D
   return roundToCents((balance - upcomingCosts) / Math.max(1, daysLeft))
 }
 
-/** Compare le réel au prévu pour chaque compte dont le solde a été saisi. */
+/**
+ * Compare le réel au prévu pour chaque compte dont le solde a été saisi.
+ * Chaque compte est supposé partir du bas de son découvert autorisé avant le versement :
+ * avec 500 € de découvert, un solde de -450 € laisse 50 € disponibles.
+ */
 export function compareToBudget(accounts: BankAccount[], snapshot: Snapshot) {
   const date = fromIsoDate(snapshot.date)
   const rows = accounts
     .filter(({ id }) => Object.hasOwn(snapshot.balances, id))
     .map((account) => {
-      const actual = snapshot.balances[account.id]
+      const actual = snapshot.balances[account.id] + account.overdraft
       return {
         account,
         gap: roundToCents(actual - expectedBalance(account, date)),
