@@ -1,9 +1,13 @@
 import type { FocusEvent, InputHTMLAttributes, KeyboardEvent } from 'react'
-import { formatAmount, formatDay, type FixedCost } from '../lib/budget'
+import { formatAmount, type FixedCost } from '../lib/budget'
+import { formatDate } from '../lib/cycle'
 import { Button } from './ui'
 
 interface Props {
   cost: FixedCost
+  /** Date de prélèvement dans le mois budgétaire en cours */
+  date: Date
+  past: boolean
   editing: boolean
   onEdit: () => void
   onClose: () => void
@@ -12,7 +16,7 @@ interface Props {
 }
 
 /** Ligne éditable au clic : chaque champ est enregistré quand on le quitte ou avec Entrée. */
-export function FixedCostRow({ cost, editing, onEdit, onClose, onChange, onDelete }: Props) {
+export function FixedCostRow({ cost, date, past, editing, onEdit, onClose, onChange, onDelete }: Props) {
   /** Rétablit la valeur enregistrée si la saisie est invalide. */
   function save(event: FocusEvent<HTMLInputElement>, field: 'name' | 'amount' | 'day') {
     const input = event.currentTarget
@@ -36,12 +40,15 @@ export function FixedCostRow({ cost, editing, onEdit, onClose, onChange, onDelet
       <li>
         <button
           type="button"
-          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700"
+          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700 ${past ? 'text-slate-500' : 'text-slate-900'}`}
           onClick={onEdit}
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate">{cost.name}</span>
-            <span className="text-sm text-slate-600">{formatDay(cost.day)} du mois</span>
+            <span className="text-sm">
+              {past && <span aria-hidden="true">✓ </span>}
+              {formatDate(date)}
+            </span>
           </span>
           <span className="tabular-nums">{formatAmount(cost.amount)}</span>
           <span aria-hidden="true" className="text-slate-400">

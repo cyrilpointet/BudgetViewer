@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Backup } from '../components/Backup'
+import { NextCostFooter } from '../components/NextCostFooter'
 import { RemainingCard } from '../components/RemainingCard'
 import { formatAmount, summarize } from '../lib/budget'
 import { useStore } from '../lib/store'
@@ -33,7 +34,7 @@ export function HomePage() {
         )}
         <ul className="space-y-3">
           {accounts.map((account) => {
-            const { income, fixedCosts, remaining, daily } = summarize([account])
+            const { remaining, daily } = summarize([account])
             return (
               <li key={account.id}>
                 <Link
@@ -41,18 +42,20 @@ export function HomePage() {
                   params={{ accountId: account.id }}
                   className="block rounded-xl bg-white p-4 shadow-sm hover:bg-slate-100"
                 >
-                  <span className="flex justify-between gap-3 font-medium">
-                    <span className="min-w-0 truncate">{account.name}</span>
-                    <span className={remaining < 0 ? 'text-red-700' : 'text-emerald-700'}>
-                      {formatAmount(remaining)}
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 truncate text-lg font-semibold">{account.name}</span>
+                    <span className="shrink-0 text-right tabular-nums">
+                      <span
+                        className={`block text-lg font-semibold ${remaining < 0 ? 'text-red-700' : 'text-emerald-700'}`}
+                      >
+                        {formatAmount(remaining)}
+                      </span>
+                      <span className="block text-sm text-slate-600">
+                        {formatAmount(daily)} / jour
+                      </span>
                     </span>
                   </span>
-                  <span className="mt-1 flex justify-between gap-3 text-sm text-slate-600">
-                    <span>
-                      {formatAmount(income)} de revenu, {formatAmount(fixedCosts)} de frais
-                    </span>
-                    <span className="shrink-0">{formatAmount(daily)}/jour</span>
-                  </span>
+                  <NextCostFooter account={account} />
                 </Link>
               </li>
             )

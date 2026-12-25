@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { formatAmount, summarize, type BankAccount, type FixedCost } from '../lib/budget'
 import { downloadJson, readJsonFile } from '../lib/files'
+import { cycleStart, dateInCycle, formatDate } from '../lib/cycle'
 import { parseFixedCosts, serializeFixedCosts } from '../lib/serialization'
+import { useToday } from '../lib/useToday'
 import { FixedCostForm } from './FixedCostForm'
 import { FixedCostRow } from './FixedCostRow'
 import { Button, ImportButton } from './ui'
@@ -15,8 +17,18 @@ export function FixedCosts({ account, onChange }: Props) {
   const [adding, setAdding] = useState(false)
   /** Ligne ouverte. Elle garde sa place dans la liste jusqu'à sa fermeture, même si son jour change. */
   const [editing, setEditing] = useState<Pick<FixedCost, 'id' | 'day'> | null>(null)
-  const sortDay = (cost: FixedCost) => (cost.id === editing?.id ? editing.day : cost.day)
-  const costs = account.fixedCosts.toSorted((a, b) => sortDay(a) - sortDay(b))
+  const today = useToday()
+  const incomeDay = account.income.day
+  const costs = account.fixedCosts
+    .map((cost) => ({
+      cost,
+      date: dateInCycle(cost.id === editing?.id ? editing.day : cost.day, incomeDay, today),
+    }))
+    .toSorted((a, b) => a.date.getTime() - b.date.getTime())
+  const groups = [
+    { title: 'Passés', past: true, items: costs.filter(({ date }) => date <= today) },
+    { title: 'À venir', past: false, items: costs.filter(({ date }) => date > today) },
+  ].filter(({ items }) => items.length > 0)
 
   async function handleImport(file: File) {
     const imported = await readJsonFile(file, parseFixedCosts)
@@ -38,25 +50,37 @@ export function FixedCosts({ account, onChange }: Props) {
         <p className="text-sm text-slate-600">Aucun frais fixe pour ce compte.</p>
       )}
 
-      <ul className="divide-y divide-slate-100">
-        {costs.map((cost) => (
-          <FixedCostRow
-            key={cost.id}
-            cost={cost}
-            editing={cost.id === editing?.id}
-            onEdit={() => setEditing({ id: cost.id, day: cost.day })}
-            onClose={() => setEditing(null)}
-            onChange={(values) =>
-              onChange((all) => all.map((c) => (c.id === cost.id ? { ...c, ...values } : c)))
-            }
-            onDelete={() => {
-              if (window.confirm(`Supprimer « ${cost.name} » ?`)) {
-                onChange((all) => all.filter((c) => c.id !== cost.id))
-              }
-            }}
-          />
-        ))}
-      </ul>
+      {costs.length > 0 && (
+        <p className="text-sm text-slate-600">
+          Depuis le versement du {formatDate(cycleStart(incomeDay, today))}
+        </p>
+      )}
+      {groups.map(({ title, past, items }) => (
+        <div key={title}>
+          <h3 className="px-2 text-sm font-semibold text-slate-700">{title}</h3>
+          <ul className="divide-y divide-slate-100">
+            {items.map(({ cost, date }) => (
+              <FixedCostRow
+                key={cost.id}
+                cost={cost}
+                date={date}
+                past={past}
+                editing={cost.id === editing?.id}
+                onEdit={() => setEditing({ id: cost.id, day: cost.day })}
+                onClose={() => setEditing(null)}
+                onChange={(values) =>
+                  onChange((all) => all.map((c) => (c.id === cost.id ? { ...c, ...values } : c)))
+                }
+                onDelete={() => {
+                  if (window.confirm(`Supprimer « ${cost.name} » ?`)) {
+                    onChange((all) => all.filter((c) => c.id !== cost.id))
+                  }
+                }}
+              />
+            ))}
+          </ul>
+        </div>
+      ))}
 
       {adding && (
         <FixedCostForm
@@ -76,7 +100,7 @@ export function FixedCosts({ account, onChange }: Props) {
         )}
         <ImportButton label="Importer la liste" onFile={(file) => void handleImport(file)} />
         {costs.length > 0 && (
-          <Button onClick={() => downloadJson('frais-fixes.json', serializeFixedCosts(costs))}>
+          <Button onClick={() => downloadJson('frais-fixes.json', serializeFixedCosts(costs.map(({ cost }) => cost)))}>
             Exporter la liste
           </Button>
         )}
