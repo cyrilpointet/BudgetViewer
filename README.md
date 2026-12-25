@@ -13,4 +13,4 @@ npm run build    # build de production dans dist/
 npm run preview  # sert le build (nécessaire pour tester le mode hors ligne)
 ```
 
-Le déploiement sur GitHub Pages se lance à la main depuis l'onglet Actions.
+Chaque push sur `main` déploie l'app sur GitHub Pages.
